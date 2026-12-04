@@ -16,8 +16,30 @@ Gate:          Grade lokal (kit checker, 12 practice snapshot p01-p12):
                Sumber gate: kit examples/reference + checker
                (examples/reference/checker/pack/main.ts); bar 0.4 dari RULES.txt.
 Tempat berbayar: 15 (1st $151, 2nd $106, 3rd $74, ... 15th $1; pot $500 USDC)
-Grade lokal:   (diisi setelah build, sebelum submit)
-Margin vs gate: (diisi setelah build)
+Grade lokal:   kit checker (examples/reference/checker/pack/main.ts — scorer
+               yang sama dengan grader) + simulasi invokasi grader persis
+               (`python3 -P -s main.py`, PYTHONHASHSEED=0, /input/<id>.in →
+               /output/<id>.out), 46–53 ms/test (cap 2.000 ms), output
+               deterministik byte-identik antar run.
+               ex1 1.0000 (bar 1.0) — PASS
+               p01 0.6131, p02 0.6131, p03 0.7654 (quiet)
+               p04 0.4852, p05 0.5531, p06 0.4383 (normal)
+               p07 0.5578, p08 0.9364, p09 0.6118 (viral)
+               p10 1.0000, p11 1.0000, p12 1.0000 (tanpa breakout — list kosong)
+               Total dev: 100/100 poin (ex1 4 + 12×8).
+               Rata-rata practice 0.7145; lolos 12/12 pada bar 0.4.
+               Baseline naive (diukur pada 12 practice yang sama):
+               rank-by-total-visits 0.042, rank-by-last-day 0.057,
+               rank-by-last-3-days 0.040, rank-by-growth 0.044.
+Margin vs gate: lolos 12/12 (gate ≥10/12) — margin +2 snapshot;
+               rata-rata 0.7145 vs gate 0.55 — margin +0.1645;
+               vs baseline terbaik 0.057 — margin +0.6575.
+               Robustness: ensemble 3 set parameter; jitter ±10% pada bobot
+               (30 trial) → rata-rata 0.647, min 0.451, lolos rata-rata
+               11.1/12; split-half tuning (tune di 6 snapshot, uji di 6
+               lainnya) → 0.666 dan 0.429–0.517. Minggu quiet paling rapuh
+               (hanya 2–3 breakout; ambang nyaris kosong di p01 pada
+               iterasi awal — diperbaiki dengan term gap proyeksi + drift).
 Teknik:        TIDAK ADA dari §3 A/B/C/D yang cocok langsung (bukan speed/size/
                book/judge). Ini tugas signal-design + validasi: skor breakout
                dari multi-window trend (velocity + acceleration), rasio
@@ -27,7 +49,13 @@ Teknik:        TIDAK ADA dari §3 A/B/C/D yang cocok langsung (bukan speed/size/
                pada 12 practice snapshot (3 quiet / 3 normal / 3 viral /
                3 no-breakout) + banding baseline naive.
 Fee:           $0 — tidak ada keputusan modal (aturan 99,99% N/A).
-Keputusan submit: (diisi setelah grade lokal — GO hanya jika >= gate)
+Keputusan submit: GO — grade lokal 0.7145 di atas gate 0.55 dengan margin
+               +0.1645, 12/12 lolos bar 0.4, dan 100/100 poin dev. Alasan
+               satu baris: sinyal pertumbuhan berkelanjutan + threshold
+               drift-adaptif mengalahkan baseline naive 12,5x dan lolos
+               semua 12 practice termasuk 3 minggu tanpa breakout.
+               (Submit tetap butuh tap Gas user; tugas ini berhenti di
+               entry terverifikasi.)
 ```
 
 ## Catatan desain (sebelum build)

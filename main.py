@@ -160,6 +160,8 @@ def rank(snapshot):
     threshold = TH0 - TH1 * drift - TH2 * w75
     scored = []
     for g in games:
+        if not isinstance(g, dict) or "id" not in g:
+            continue  # a malformed record must not sink the whole run
         visits = g.get("visits", 0) or 0
         if visits >= ELIGIBLE_VISITS:
             continue
